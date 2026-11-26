@@ -18,4 +18,6 @@ Las respuestas de P-01 a P-10 se añadirán aquí con fecha y origen. No se marc
 
 ## Despliegue de API (26 de noviembre de 2026)
 
-RNF-02, RNF-03, RNF-04 y RNF-08: plantilla `render.yaml`, secretos externos, migraciones de PostgreSQL y comprobación `/ready` implementados. Estado: **PREPARADO LOCALMENTE**, pendiente de crear el servicio remoto, comprobar su URL y probar los permisos con datos del entorno publicado. La semilla académica no se ejecuta con `NODE_ENV=production`.
+RNF-02, RNF-03, RNF-04 y RNF-08: plantilla `render.yaml`, secretos externos, migraciones de PostgreSQL y comprobación `/ready` implementados. La semilla académica no se ejecuta con `NODE_ENV=production`.
+
+Estado actualizado: **API Y BASE PUBLICADAS, DATOS PENDIENTES**. `GET /ready` y `GET /api/v1/geo/states` respondieron 200 desde Render el 26 de noviembre de 2026; este último devolvió `[]`. La prueba remota de permisos sigue pendiente de cargar usuarios y datos adecuados.
