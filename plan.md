@@ -72,6 +72,8 @@ La columna de estado de cada requisito vive en `docs/trazabilidad.md`: `PENDIENT
 
 ### Pendientes antes de declarar la aplicación terminada
 
+**Despliegue de API iniciado el 26 de noviembre de 2026:** `render.yaml` prepara Node y PostgreSQL gratuitos, las variables se inyectan en el alojamiento, el arranque aplica migraciones y `/ready` comprueba la conexión real. Aún no existe URL de API publicada porque no hay cuenta de alojamiento vinculada. La base gratuita es temporal y no se cargarán credenciales de demostración en producción.
+
 1. Responder y validar con el docente/cliente P-01–P-10; ajustar reglas y criterios afectados.
 2. Confirmar con el cliente las reglas aún abiertas de agenda, permisos, índice, diezmos y retención. La matriz de permisos implementada ya tiene pruebas, pero no sustituye esa confirmación.
 3. Publicado el 1 de noviembre: tres repositorios remotos separados de producto, arnés y prueba de portabilidad. El MP4 de 1:36 documenta la ejecución local del hook; ver `docs/repositorios-remotos.md`.

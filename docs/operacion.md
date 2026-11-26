@@ -1,5 +1,15 @@
 # Operación y entrega de Ecclesia
 
+## Despliegue académico de la API en Render
+
+`render.yaml` define un servicio Node y una base PostgreSQL en el plan gratuito. Es una plantilla de despliegue, no una constancia de que el servicio ya esté publicado. El usuario debe vincular su cuenta de Render con el repositorio público y crear un Blueprint desde `render.yaml`. Render asignará la dirección `https://...onrender.com`; no se debe inventar esa URL antes de que aparezca en el panel.
+
+El arranque ejecuta las migraciones versionadas y luego inicia Express. `DATABASE_URL` viene de la base administrada, `JWT_SECRET` se genera en el servicio y `.env` sigue fuera de Git. No ejecutar `db:seed` en este entorno: contiene cuentas y datos ficticios del curso. Hasta preparar una carga pública específica, las tablas recién migradas estarán vacías. La API puede verificarse con `GET /health` (proceso) y `GET /ready` (proceso y PostgreSQL); el segundo devuelve HTTP 503 si la base no responde.
+
+Esta opción gratuita sirve para una demostración temporal: la base gratuita de Render caduca a los 30 días, no incluye respaldos y el servicio web puede detenerse por inactividad. Antes de guardar datos que haya que conservar, elegir una base duradera, establecer respaldos y revisar las decisiones pendientes del cliente. El despliegue del panel y su conexión a esta URL pertenece a la siguiente etapa.
+
+Después de crear el Blueprint, verificar `GET /ready`, una consulta pública como `GET /api/v1/geo/states`, los logs de migración y una operación privada con una cuenta creada de forma autorizada. Registrar la URL y los resultados reales en esta guía.
+
 ## Ambiente local verificable
 
 Instalar Node.js compatible con las dependencias del proyecto y PostgreSQL 17. Copiar `.env.example` a `.env`, sustituir `JWT_SECRET` por un secreto largo generado para el ambiente y ajustar `DATABASE_URL`. `.env` y `data/` quedan fuera de Git. Para la base PostgreSQL embebida del desarrollo, usar `DB_POOL_MAX=1`; para un servidor normal, comenzar con 10 y ajustar según capacidad y pruebas de carga.

@@ -17,6 +17,11 @@ async function login(email, password) {
 }
 
 integration("API con PostgreSQL y semillas", () => {
+  it("declara disponibilidad solo cuando PostgreSQL responde", async () => {
+    const response = await request(app).get("/ready");
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ status: "ok" });
+  });
   it("atiende las consultas paralelas de la ficha y el ranking", async () => {
     const paths = [
       "/rankings?limit=5",

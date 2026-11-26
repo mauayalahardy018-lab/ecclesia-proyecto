@@ -10,12 +10,21 @@ import masses from "./modules/misas/routes.js";
 import tithes from "./modules/diezmos/routes.js";
 import spaces from "./modules/espacios/routes.js";
 import { errorHandler, notFound } from "./lib/errors.js";
+import { pool } from "./infrastructure/db/pool.js";
 
 export const app = express();
 app.disable("x-powered-by");
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(path.dirname(fileURLToPath(import.meta.url)), "../public")));
 app.get("/health", (_req, res) => res.json({ status: "ok" }));
+app.get("/ready", async (_req, res) => {
+  try {
+    await pool.query("SELECT 1");
+    res.json({ status: "ok" });
+  } catch {
+    res.status(503).json({ status: "unavailable" });
+  }
+});
 app.use("/api/v1", identity);
 app.use("/api/v1/geo", geography);
 app.use("/api/v1", heritage);

@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import request from "supertest";
 import { app } from "../src/app.js";
+import { pool } from "../src/infrastructure/db/pool.js";
 
 describe("HTTP sin base de datos", () => {
   it("responde al control de salud y sirve la interfaz", async () => {
@@ -8,6 +9,21 @@ describe("HTTP sin base de datos", () => {
     const page = await request(app).get("/");
     expect(page.status).toBe(200);
     expect(page.text).toContain("ECCLESIA");
+  });
+  it("informa si PostgreSQL está disponible", async () => {
+    const query = vi.spyOn(pool, "query").mockResolvedValueOnce({ rows: [{ "?column?": 1 }] });
+    const response = await request(app).get("/ready");
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ status: "ok" });
+    expect(query).toHaveBeenCalledWith("SELECT 1");
+    query.mockRestore();
+  });
+  it("devuelve 503 si PostgreSQL no responde", async () => {
+    const query = vi.spyOn(pool, "query").mockRejectedValueOnce(new Error("connection failed"));
+    const response = await request(app).get("/ready");
+    expect(response.status).toBe(503);
+    expect(response.body).toEqual({ status: "unavailable" });
+    query.mockRestore();
   });
   it("valida los filtros antes de consultar PostgreSQL", async () => {
     const result = await request(app).get("/api/v1/churches?state=YUC");

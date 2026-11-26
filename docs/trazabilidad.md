@@ -15,3 +15,7 @@
 | RNF-01 a RNF-08 | Lineamientos técnicos | Express, PostgreSQL 17 de servidor, Zod, JWT, bcrypt, Vitest, OpenAPI, Postman, CI, arnés, interfaz pública; 39 pruebas y cobertura dominio+servicios 86.41 % sentencias / 78.98 % ramas; video local de portabilidad | EN CURSO: faltan repositorios remotos, revisión del cliente y defensa oral |
 
 Las respuestas de P-01 a P-10 se añadirán aquí con fecha y origen. No se marcará `VALIDADO` una decisión que el docente no haya confirmado.
+
+## Despliegue de API (26 de noviembre de 2026)
+
+RNF-02, RNF-03, RNF-04 y RNF-08: plantilla `render.yaml`, secretos externos, migraciones de PostgreSQL y comprobación `/ready` implementados. Estado: **PREPARADO LOCALMENTE**, pendiente de crear el servicio remoto, comprobar su URL y probar los permisos con datos del entorno publicado. La semilla académica no se ejecuta con `NODE_ENV=production`.
