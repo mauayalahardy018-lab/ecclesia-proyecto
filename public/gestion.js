@@ -42,6 +42,23 @@ async function refreshChurches(preferredId) {
 
 async function refreshChurch() {
   const selected = churches.find((church) => Number(church.id) === churchId());
+  if (role === "consulta_misas") {
+    const list = $("mass-viewer-schedules");
+    list.replaceChildren();
+    if (!selected || selected.status !== "activa") {
+      list.append(node("li", "No hay horarios disponibles."));
+      return;
+    }
+    const selectedId = churchId();
+    const schedules = await api(`/churches/${selectedId}/masses`);
+    if (role !== "consulta_misas" || churchId() !== selectedId) return;
+    const days = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+    list.replaceChildren(...schedules.map(({ weekday, local_time }) =>
+      node("li", `${days[weekday]} · ${local_time.slice(0, 5)}`)
+    ));
+    if (!schedules.length) list.append(node("li", "No hay horarios registrados."));
+    return;
+  }
   $("church-current").textContent = selected ? `${selected.name} · ${selected.status}` : "No hay iglesias asignadas.";
   $("church-toggle").textContent = selected?.status === "cerrada" ? "Reactivar iglesia" : "Cerrar iglesia";
   if (!selected) return;
@@ -82,8 +99,8 @@ $("login-form").addEventListener("submit", async (event) => {
     const result = await api("/auth/login", "POST", data);
     token = result.token;
     role = result.user.role;
-    extra = createExtra({ api, churchId, status, role, refreshChurches });
-    $("user-name").textContent = `${result.user.name} · ${role.replaceAll("_", " ")}`;
+    extra = role === "consulta_misas" ? null : createExtra({ api, churchId, status, role, refreshChurches });
+    $("user-name").textContent = `${result.user.name} · ${role === "consulta_misas" ? "Consulta de misas" : role.replaceAll("_", " ")}`;
     for (const element of document.querySelectorAll("[class*='role-']")) {
       element.hidden = !element.classList.contains(`role-${role}`);
     }

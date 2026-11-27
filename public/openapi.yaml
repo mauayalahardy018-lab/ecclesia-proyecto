@@ -127,7 +127,7 @@ components:
         name: { type: string }
         email: { type: string, format: email }
         password: { type: string, minLength: 10 }
-        role: { type: string, enum: [coordinacion, administrador_iglesia, tesorero] }
+        role: { type: string, enum: [coordinacion, administrador_iglesia, tesorero, consulta_misas] }
         churchIds: { type: array, items: { type: integer } }
     HeritageInput:
       type: object

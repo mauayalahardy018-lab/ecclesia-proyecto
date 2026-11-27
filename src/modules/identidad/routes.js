@@ -6,7 +6,7 @@ import * as service from "./service.js";
 
 const router = Router();
 const loginInput = z.object({ email: z.email(), password: z.string().min(1) });
-const roles = z.enum(["coordinacion", "administrador_iglesia", "tesorero"]);
+const roles = z.enum(["coordinacion", "administrador_iglesia", "tesorero", "consulta_misas"]);
 const userInput = z.object({
   name: z.string().trim().min(2),
   email: z.email(),
