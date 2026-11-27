@@ -1,17 +1,30 @@
 import { readFile } from "node:fs/promises";
 import pg from "pg";
 import bcrypt from "bcryptjs";
+import { randomBytes } from "node:crypto";
 import { defaultCriteria } from "../src/domain/patrimony.js";
 import { realChurches } from "../data/real-churches.js";
 
 if (!process.env.DATABASE_URL) throw new Error("Falta DATABASE_URL");
-if (process.env.NODE_ENV === "production") throw new Error("Los datos ficticios de curso no se cargan en producción");
+const hosted = process.env.NODE_ENV === "production";
+const coordinatorHash = process.env.ECCLESIA_DEMO_COORDINATOR_HASH;
+if (hosted && !/^\$2[ab]\$12\$[./A-Za-z0-9]{53}$/.test(coordinatorHash || "")) {
+  throw new Error("La demo alojada requiere un hash bcrypt exclusivo para Coordinación");
+}
 const geo = JSON.parse(await readFile("data/inegi-geo.json", "utf8"));
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
 await client.connect();
 const query = (text, params = []) => client.query(text, params);
 try {
   await query("BEGIN");
+  if (hosted) {
+    await query("SELECT pg_advisory_xact_lock(264118756)");
+    if ((await query("SELECT 1 FROM churches LIMIT 1")).rowCount) {
+      await query("COMMIT");
+      await client.end();
+      process.exit(0);
+    }
+  }
   for (const state of geo.states)
     await query("INSERT INTO states(code,name) VALUES($1,$2) ON CONFLICT(code) DO UPDATE SET name=EXCLUDED.name", [
       state.code,
@@ -79,7 +92,9 @@ try {
     const result = await query("INSERT INTO users(name,email,password_hash,role) VALUES($1,$2,$3,$4) RETURNING id", [
       name,
       email,
-      await bcrypt.hash(password, 12),
+      hosted && role === "coordinacion"
+        ? coordinatorHash
+        : await bcrypt.hash(hosted ? randomBytes(32).toString("hex") : password, 12),
       role
     ]);
     users.push(Number(result.rows[0].id));

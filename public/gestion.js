@@ -1,3 +1,4 @@
+import { apiBase } from "./api-config.js";
 import { createExtra } from "./gestion-extra.js";
 
 const $ = (id) => document.getElementById(id);
@@ -22,7 +23,7 @@ function churchId() { return Number($("church-select").value); }
 function status(message) { $("work-status").textContent = message; }
 
 async function api(path, method = "GET", body) {
-  const response = await fetch(`/api/v1${path}`, {
+  const response = await fetch(`${apiBase}${path}`, {
     method,
     headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { "Content-Type": "application/json" } : {}) },
     ...(body ? { body: JSON.stringify(body) } : {})

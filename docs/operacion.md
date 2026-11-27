@@ -12,6 +12,8 @@ Después de crear el Blueprint, verificar `GET /ready`, una consulta pública co
 
 **Resultado del 26 de noviembre de 2026:** servicio `https://ecclesia-api-ffkg.onrender.com` activo; `GET /health` y `GET /ready` devolvieron 200. `GET /api/v1/geo/states` devolvió 200 con `[]`, como corresponde a la base aún sin catálogo. Los logs confirmaron la aplicación de las migraciones 001 a 004. La base gratuita vence el 26 de diciembre de 2026. No se ha probado una operación privada en el entorno remoto porque no se han creado usuarios allí.
 
+En esta demo, el arranque con `NODE_ENV=production` ejecuta la carga académica solo si se define `ECCLESIA_DEMO_COORDINATOR_HASH` con un hash bcrypt de costo 12. La carga escribe solo cuando no hay iglesias y usa una transacción con un bloqueo para evitar dos cargas simultáneas. Las contraseñas de desarrollo no se usan. `ECCLESIA_BROWSER_ORIGIN` contiene el origen HTTPS permitido para llamadas de frontend desde Sites. La aplicación servida por Render conserva acceso del mismo origen.
+
 ## Ambiente local verificable
 
 Instalar Node.js compatible con las dependencias del proyecto y PostgreSQL 17. Copiar `.env.example` a `.env`, sustituir `JWT_SECRET` por un secreto largo generado para el ambiente y ajustar `DATABASE_URL`. `.env` y `data/` quedan fuera de Git. Para la base PostgreSQL embebida del desarrollo, usar `DB_POOL_MAX=1`; para un servidor normal, comenzar con 10 y ajustar según capacidad y pruebas de carga.

@@ -1,8 +1,9 @@
+import { apiBase } from "./api-config.js";
 const $ = (id) => document.getElementById(id);
 const state = { page: 1, limit: 9, total: 0 };
 
 async function api(path) {
-  const response = await fetch(`/api/v1${path}`);
+  const response = await fetch(`${apiBase}${path}`);
   if (!response.ok) throw new Error(`No se pudo cargar la información (${response.status})`);
   return response.json();
 }
@@ -101,13 +102,13 @@ function requestPanel(churchId, types) {
   const phone = document.createElement("input"); phone.type = "tel"; phone.placeholder = "Teléfono";
   const submit = text("button", "Enviar solicitud"); submit.type = "submit";
   const status = text("p", "", "status"); status.setAttribute("role", "status");
-  form.append(select, name, email, phone, submit, status);
+  form.append(text("p", "Ejercicio académico: usa un nombre inventado y un correo de ejemplo, como visita@example.test."), select, name, email, phone, submit, status);
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!email.value.trim() && !phone.value.trim()) { status.textContent = "Indica correo o teléfono."; return; }
     submit.disabled = true; status.textContent = "Enviando…";
     try {
-      const response = await fetch(`/api/v1/churches/${churchId}/space-requests`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ spaceTypeId: Number(select.value), name: name.value.trim(), ...(email.value.trim() ? { email: email.value.trim() } : {}), ...(phone.value.trim() ? { phone: phone.value.trim() } : {}) }) });
+      const response = await fetch(`${apiBase}/churches/${churchId}/space-requests`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ spaceTypeId: Number(select.value), name: name.value.trim(), ...(email.value.trim() ? { email: email.value.trim() } : {}), ...(phone.value.trim() ? { phone: phone.value.trim() } : {}) }) });
       if (!response.ok) throw new Error("No se pudo enviar la solicitud. Revisa los datos.");
       const result = await response.json();
       status.textContent = `Solicitud enviada. Guarda estos datos: folio ${result.folio} · clave ${result.accessKey}. La clave solo se muestra ahora.`;
@@ -213,7 +214,7 @@ $("follow-form").addEventListener("submit", async (event) => {
   $("follow-status").textContent = "Consultando…";
   $("follow-result").replaceChildren();
   try {
-    const response = await fetch(`/api/v1/space-requests/${encodeURIComponent(folio)}`, { headers: { "x-access-key": key } });
+    const response = await fetch(`${apiBase}/space-requests/${encodeURIComponent(folio)}`, { headers: { "x-access-key": key } });
     if (!response.ok) throw new Error("Folio o clave incorrectos.");
     const record = await response.json();
     $("follow-status").textContent = `Estado: ${record.status.replaceAll("_", " ")}`;
@@ -228,7 +229,7 @@ $("follow-form").addEventListener("submit", async (event) => {
         const button = text("button", label, "action-button"); button.type = "button";
         button.addEventListener("click", async () => {
           button.disabled = true;
-          const changed = await fetch(`/api/v1/space-requests/${encodeURIComponent(folio)}/${action}`, { method: "POST", headers: { "x-access-key": key } });
+          const changed = await fetch(`${apiBase}/space-requests/${encodeURIComponent(folio)}/${action}`, { method: "POST", headers: { "x-access-key": key } });
           $("follow-status").textContent = changed.ok ? "Solicitud actualizada. Consulta de nuevo para ver el estado." : "No se pudo cambiar el estado.";
         });
         result.append(button);
