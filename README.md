@@ -2,9 +2,7 @@
 
 Proyecto individual para el caso **Coordinación Nacional de Templos**. Stack: Express sobre Node.js, PostgreSQL, Zod, Vitest/Supertest. Herramienta de IA principal declarada desde esta entrega: **Codex**. El autor revisa las salidas; las decisiones y errores reales se registran en `docs/bitacora-ia.md`.
 
-El antiguo portal de una iglesia sirvió de referencia visual. La [demostración pública en Sites](https://ecclesia-demo-nacional-mexico.mauayalahardy018.chatgpt.site) muestra el directorio y el [panel integrado](https://ecclesia-demo-nacional-mexico.mauayalahardy018.chatgpt.site/#gestion) en un solo sitio. Sus cambios se guardan en cada navegador; la API y la base de datos de este proyecto son la implementación compartible.
-
-La [API de demostración en Render](https://ecclesia-api-ffkg.onrender.com/ready) está publicada con PostgreSQL y migraciones aplicadas. La base está vacía deliberadamente: todavía no se ha cargado información ni se ha conectado la interfaz de Sites a esta API. El plan gratuito caduca el 26 de diciembre de 2026; ver `docs/operacion.md`.
+El antiguo portal de una iglesia sirvió de referencia visual. La página pública y el panel integrado de Ecclesia usan la API de Render y PostgreSQL para compartir los cambios. La demostración incluye 40 templos y datos operativos simulados. La base gratuita caduca el 26 de diciembre de 2026. [Abrir Ecclesia](https://ecclesia-demo-nacional-mexico.mauayalahardy018.chatgpt.site/) · [Guía de entrega](docs/guia-entrega-ecclesia.md)
 
 ## Arranque de desarrollo
 

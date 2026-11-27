@@ -74,7 +74,7 @@ La columna de estado de cada requisito vive en `docs/trazabilidad.md`: `PENDIENT
 
 **Despliegue de API iniciado el 26 de noviembre de 2026:** `render.yaml` prepara Node y PostgreSQL gratuitos, las variables se inyectan en el alojamiento, el arranque aplica migraciones y `/ready` comprueba la conexión real. La base gratuita es temporal y no se cargarán credenciales de demostración en producción.
 
-**Despliegue aplicado el mismo día:** `https://ecclesia-api-ffkg.onrender.com` responde; salud y conexión a PostgreSQL devolvieron 200, y el catálogo vacío respondió 200. La carga de datos y la conexión de la interfaz se dejan para etapas posteriores. La base gratuita vence el 26 de diciembre de 2026.
+**Despliegue aplicado el mismo día:** la API y PostgreSQL están publicados en Render. Se cargaron 40 templos y se publicó en Sites la página con el panel conectado. La [guía de entrega](docs/guia-entrega-ecclesia.md) recoge las direcciones y las pruebas. La base gratuita vence el 26 de diciembre de 2026.
 
 1. Responder y validar con el docente/cliente P-01–P-10; ajustar reglas y criterios afectados.
 2. Confirmar con el cliente las reglas aún abiertas de agenda, permisos, índice, diezmos y retención. La matriz de permisos implementada ya tiene pruebas, pero no sustituye esa confirmación.

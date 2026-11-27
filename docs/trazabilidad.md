@@ -20,4 +20,4 @@ Las respuestas de P-01 a P-10 se añadirán aquí con fecha y origen. No se marc
 
 RNF-02, RNF-03, RNF-04 y RNF-08: plantilla `render.yaml`, secretos externos, migraciones de PostgreSQL y comprobación `/ready` implementados. La semilla académica no se ejecuta con `NODE_ENV=production`.
 
-Estado actualizado: **API Y BASE PUBLICADAS, DATOS PENDIENTES**. `GET /ready` y `GET /api/v1/geo/states` respondieron 200 desde Render el 26 de noviembre de 2026; este último devolvió `[]`. La prueba remota de permisos sigue pendiente de cargar usuarios y datos adecuados.
+Estado actualizado: **API, CATÁLOGO Y PANEL PUBLICADOS**. Verificación remota de RF-01–RF-03 y RF-22–RF-27: 40 templos en el catálogo, sesión de Coordinación, HTTP 401 en el listado privado sin sesión y recorrido de solicitud, seguimiento, lectura administrativa y cancelación. La evidencia y los pasos se documentan en [la guía de entrega](guia-entrega-ecclesia.md).
