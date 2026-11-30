@@ -99,7 +99,7 @@ $("login-form").addEventListener("submit", async (event) => {
     const result = await api("/auth/login", "POST", data);
     token = result.token;
     role = result.user.role;
-    extra = role === "consulta_misas" ? null : createExtra({ api, churchId, status, role, refreshChurches });
+    extra = role === "consulta_misas" ? null : createExtra({ api, churchId, status, role, refreshChurches, getChurches: () => churches });
     $("user-name").textContent = `${result.user.name} · ${role === "consulta_misas" ? "Consulta de misas" : role.replaceAll("_", " ")}`;
     for (const element of document.querySelectorAll("[class*='role-']")) {
       element.hidden = !element.classList.contains(`role-${role}`);

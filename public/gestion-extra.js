@@ -1,4 +1,4 @@
-export function createExtra({ api, churchId, status, role, refreshChurches }) {
+export function createExtra({ api, churchId, status, role, refreshChurches, getChurches }) {
   const root = document.querySelector(".staff-grid");
   const panels = [];
   const loaders = [];
@@ -175,20 +175,21 @@ export function createExtra({ api, churchId, status, role, refreshChurches }) {
     }, "Nueva versión de criterios publicada."); });
     loaders.push(loadCriteria);
 
-    const tithes = make("Diezmos registrados por iglesia", `<p>Selecciona una iglesia arriba para consultar sus registros.</p><p class="tithe-status" role="status"></p><ul class="tithe-list"></ul>`);
+    const tithes = make("Diezmos registrados por iglesia", `<label class="staff-select">Iglesia<select class="tithe-church" aria-label="Iglesia para consultar diezmos"></select></label><p class="tithe-status" role="status"></p><ul class="tithe-list"></ul>`);
     const titheStatus = tithes.querySelector(".tithe-status");
     const titheList = tithes.querySelector(".tithe-list");
     const currency = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
     let requestNumber = 0;
+    const titheChurch = tithes.querySelector(".tithe-church");
 
-    loaders.unshift(async () => {
-      const selected = churchId();
+    const loadTithesForChurch = async () => {
+      const selected = titheChurch.value;
       const request = ++requestNumber;
       titheList.replaceChildren();
       titheStatus.textContent = "Cargando diezmos…";
       try {
         const rows = await api(`/churches/${selected}/tithes`);
-        if (request !== requestNumber || churchId() !== selected) return;
+        if (request !== requestNumber || titheChurch.value !== selected) return;
         titheStatus.textContent = rows.length
           ? `${rows.length} registros · hasta 200 de los más recientes`
           : "Esta iglesia todavía no tiene diezmos registrados.";
@@ -198,8 +199,23 @@ export function createExtra({ api, churchId, status, role, refreshChurches }) {
           return line;
         }));
       } catch (error) {
-        if (request === requestNumber && churchId() === selected) titheStatus.textContent = error.message;
+        if (request === requestNumber && titheChurch.value === selected) titheStatus.textContent = error.message;
       }
+    };
+
+    titheChurch.addEventListener("change", loadTithesForChurch);
+    loaders.unshift(async () => {
+      const available = getChurches();
+      if (!titheChurch.options.length) {
+        titheStatus.textContent = "Buscando iglesias con diezmos…";
+        const { items } = await api("/tithes/comparison?from=0001-01-01&to=9999-12-31").catch(() => ({ items: [] }));
+        if (!tithes.isConnected || titheChurch.options.length) return;
+        const withRecords = new Set(items.map((item) => String(item.churchId)));
+        titheChurch.replaceChildren(...available.map((church) => option(church.id, church.name)));
+        const firstWithRecords = available.find((church) => withRecords.has(String(church.id)));
+        if (firstWithRecords) titheChurch.value = firstWithRecords.id;
+      }
+      if (titheChurch.value) await loadTithesForChurch();
     });
   }
 
