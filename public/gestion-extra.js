@@ -175,18 +175,32 @@ export function createExtra({ api, churchId, status, role, refreshChurches }) {
     }, "Nueva versión de criterios publicada."); });
     loaders.push(loadCriteria);
 
-    const comparison = make("Comparar diezmos por territorio", `<form class="staff-form"><label>Desde<input name="from" type="date" required></label><label>Hasta<input name="to" type="date" required></label><label>Estado (clave INEGI, opcional)<input name="state" pattern="[0-9]{2}"></label><label>Municipio (clave INEGI, opcional)<input name="municipality" pattern="[0-9]{5}"></label><button type="submit">Comparar</button></form><div class="comparison-result"></div>`);
-    comparison.querySelector("form").addEventListener("submit", (event) => { event.preventDefault(); run(async () => {
-      const params = new URLSearchParams();
-      for (const [key, value] of Object.entries(data(event.currentTarget))) if (value) params.set(key, value);
-      const report = await api(`/tithes/comparison?${params}`);
-      const output = comparison.querySelector(".comparison-result");
-      output.replaceChildren(...report.items.map((item) => {
-        const line = document.createElement("p");
-        line.textContent = `${item.churchName}: $${item.totalPesos} MXN (${item.count} misas)`;
-        return line;
-      }));
-    }, "Comparación cargada."); });
+    const tithes = make("Diezmos registrados por iglesia", `<p>Selecciona una iglesia arriba para consultar sus registros.</p><p class="tithe-status" role="status"></p><ul class="tithe-list"></ul>`);
+    const titheStatus = tithes.querySelector(".tithe-status");
+    const titheList = tithes.querySelector(".tithe-list");
+    const currency = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
+    let requestNumber = 0;
+
+    loaders.unshift(async () => {
+      const selected = churchId();
+      const request = ++requestNumber;
+      titheList.replaceChildren();
+      titheStatus.textContent = "Cargando diezmos…";
+      try {
+        const rows = await api(`/churches/${selected}/tithes`);
+        if (request !== requestNumber || churchId() !== selected) return;
+        titheStatus.textContent = rows.length
+          ? `${rows.length} registros · hasta 200 de los más recientes`
+          : "Esta iglesia todavía no tiene diezmos registrados.";
+        titheList.replaceChildren(...rows.map((item) => {
+          const line = document.createElement("li");
+          line.textContent = `${item.local_date.slice(0, 10)} · ${item.priest_name} · ${currency.format(Number(item.amount_cents) / 100)}`;
+          return line;
+        }));
+      } catch (error) {
+        if (request === requestNumber && churchId() === selected) titheStatus.textContent = error.message;
+      }
+    });
   }
 
   if (role === "tesorero") {
