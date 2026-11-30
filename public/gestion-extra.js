@@ -19,6 +19,11 @@ export function createExtra({ api, churchId, status, role, refreshChurches, getC
   };
   const fill = (select, items, label) => select.replaceChildren(option("", label), ...items.map((item) => option(item.id, item.label)));
 
+  const titheLabel = (item, churchName) =>
+    /^Sacerdote ficticio(?:\s+\d+)?$/i.test(item.priest_name)
+      ? `Diezmo de ${churchName}`
+      : item.priest_name;
+
   if (role !== "tesorero") {
     const church = make("Editar iglesia", `<form class="staff-form">
       <label>Nombre<input name="name" required></label><label>Tipo<select name="type"><option value="catedral">Catedral</option><option value="basilica">Basílica</option><option value="parroquia">Parroquia</option><option value="templo">Templo</option><option value="capilla">Capilla</option><option value="santuario">Santuario</option></select></label>
@@ -184,6 +189,7 @@ export function createExtra({ api, churchId, status, role, refreshChurches, getC
 
     const loadTithesForChurch = async () => {
       const selected = titheChurch.value;
+      const churchName = titheChurch.selectedOptions[0]?.textContent;
       const request = ++requestNumber;
       titheList.replaceChildren();
       titheStatus.textContent = "Cargando diezmos…";
@@ -195,7 +201,7 @@ export function createExtra({ api, churchId, status, role, refreshChurches, getC
           : "Esta iglesia todavía no tiene diezmos registrados.";
         titheList.replaceChildren(...rows.map((item) => {
           const line = document.createElement("li");
-          line.textContent = `${item.local_date.slice(0, 10)} · ${item.priest_name} · ${currency.format(Number(item.amount_cents) / 100)}`;
+          line.textContent = `${item.local_date.slice(0, 10)} · ${titheLabel(item, churchName)} · ${currency.format(Number(item.amount_cents) / 100)}`;
           return line;
         }));
       } catch (error) {
@@ -223,8 +229,11 @@ export function createExtra({ api, churchId, status, role, refreshChurches, getC
     const correction = make("Corregir diezmo", `<p>Cada corrección conserva monto anterior, autor, fecha y motivo.</p><form class="staff-form"><label>Diezmo<select name="id" required></select></label><label>Nuevo monto en pesos<input name="amount" pattern="[0-9]+(\\.[0-9]{1,2})?" required></label><label>Motivo<input name="reason" minlength="3" required></label><button type="submit">Guardar corrección</button></form>`);
     const form = correction.querySelector("form");
     const loadTithes = async () => {
-      const rows = await api(`/churches/${churchId()}/tithes`);
-      fill(form.elements.id, rows.map((item) => ({ id: item.id, label: `${item.local_date.slice(0, 10)} · ${item.priest_name} · $${(Number(item.amount_cents) / 100).toFixed(2)}` })), "Selecciona un diezmo");
+      const selected = churchId();
+      const churchName = getChurches().find((church) => Number(church.id) === selected)?.name;
+      const rows = await api(`/churches/${selected}/tithes`);
+      if (churchId() !== selected) return;
+      fill(form.elements.id, rows.map((item) => ({ id: item.id, label: `${item.local_date.slice(0, 10)} · ${titheLabel(item, churchName)} · $${(Number(item.amount_cents) / 100).toFixed(2)}` })), "Selecciona un diezmo");
     };
     form.addEventListener("submit", (event) => { event.preventDefault(); run(async () => {
       const v = data(form);
