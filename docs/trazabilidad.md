@@ -22,3 +22,4 @@ RNF-02, RNF-03, RNF-04 y RNF-08: plantilla `render.yaml`, secretos externos, mig
 
 Estado actualizado: **API, CATÁLOGO Y PANEL PUBLICADOS**. Verificación remota de RF-01–RF-03 y RF-22–RF-27: 40 templos en el catálogo, sesión de Coordinación, HTTP 401 en el listado privado sin sesión y recorrido de solicitud, seguimiento, lectura administrativa y cancelación. La evidencia y los pasos se documentan en [la guía de entrega](guia-entrega-ecclesia.md).
 `nRF-17 y RF-27: el rol `consulta_misas` agrega una vista de horarios con las iglesias asignadas; la API mantiene los permisos de escritura y finanzas.
+`nRF-19 a RF-21 y RN-10: la demo alojada agrega un diezmo ficticio por celebración ficticia a los templos del catálogo que aún carecen de diezmos. La carga conserva los registros previos.

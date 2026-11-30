@@ -15,11 +15,41 @@ const geo = JSON.parse(await readFile("data/inegi-geo.json", "utf8"));
 const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
 await client.connect();
 const query = (text, params = []) => client.query(text, params);
+
+async function completeHostedTithes() {
+  const result = await query(
+    `WITH demo_churches AS (
+      SELECT DISTINCT ON (c.id) c.id, c.timezone, ms.id AS schedule_id, ms.priest_id, ms.local_time
+      FROM churches c
+      JOIN mass_schedules ms ON ms.church_id = c.id AND ms.active AND ms.weekday = 0
+      JOIN priests p ON p.id = ms.priest_id AND p.name LIKE 'Sacerdote ficticio %'
+      WHERE c.maps_query = ANY($1::text[])
+        AND NOT EXISTS (SELECT 1 FROM tithes t WHERE t.church_id = c.id)
+      ORDER BY c.id, ms.local_time, ms.id
+    ), demo_treasurer AS (
+      SELECT id FROM users WHERE email = $2 AND role = 'tesorero'
+    ), new_celebrations AS (
+      INSERT INTO celebrations (church_id, schedule_id, local_date, starts_at, planned_priest_id, actual_priest_id)
+      SELECT c.id, c.schedule_id, $3::date, ($3::date + c.local_time) AT TIME ZONE c.timezone,
+        c.priest_id, c.priest_id
+      FROM demo_churches c CROSS JOIN demo_treasurer
+      ON CONFLICT (schedule_id, local_date) DO NOTHING
+      RETURNING id, church_id
+    )
+    INSERT INTO tithes (celebration_id, church_id, amount_cents, captured_by)
+    SELECT c.id, c.church_id, 10000 + (c.church_id % 13) * 125, u.id
+    FROM new_celebrations c CROSS JOIN demo_treasurer`,
+    [realChurches.map((church) => church.mapsQuery), "tesorero@ecclesia.test", "2026-10-25"]
+  );
+  if (result.rowCount) console.log(`Diezmos ficticios agregados a ${result.rowCount} templos de la demo`);
+}
+
 try {
   await query("BEGIN");
   if (hosted) {
     await query("SELECT pg_advisory_xact_lock(264118756)");
     if ((await query("SELECT 1 FROM churches LIMIT 1")).rowCount) {
+      await completeHostedTithes();
       await query("COMMIT");
       await client.end();
       process.exit(0);
@@ -199,6 +229,8 @@ try {
       ]);
     }
   }
+
+  if (hosted) await completeHostedTithes();
 
   const statuses = [
     "solicitada",
