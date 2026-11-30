@@ -38,7 +38,7 @@ async function completeHostedTithes() {
     )
     INSERT INTO tithes (celebration_id, church_id, amount_cents, captured_by)
     SELECT c.id, c.church_id, 10000 + (c.church_id % 13) * 125, u.id
-    FROM new_celebrations c CROSS JOIN demo_treasurer`,
+    FROM new_celebrations c CROSS JOIN demo_treasurer u`,
     [realChurches.map((church) => church.mapsQuery), "tesorero@ecclesia.test", "2026-10-25"]
   );
   if (result.rowCount) console.log(`Diezmos ficticios agregados a ${result.rowCount} templos de la demo`);
